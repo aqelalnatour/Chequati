@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10251f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="شيكاتي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>شيكاتي | متابعة الشيكات</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#182a24;--muted:#718078;--line:#e4ebe6;--green:#176b50;--green2:#e7f4ed;--red:#b33b36;--redbg:#fff0ee;--amber:#9a6a0b;--amberbg:#fff6df;--shadow:0 8px 28px #1c3b2b0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#10251f,#1d5844);color:#fff;padding:26px 18px 22px;border-radius:0 0 24px 24px}
+.head{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:25px;margin:0 0 5px}.sub{color:#d2e4db;font-size:13px}
+.today{font-size:12px;color:#e0eee7;background:#ffffff18;padding:9px 12px;border-radius:12px;white-space:nowrap}
+main{max-width:1050px;margin:18px auto;padding:0 14px 45px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow);margin-bottom:15px}
+.panel-title{font-weight:800;font-size:16px;margin-bottom:13px}
+.fields{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:10px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px;font-weight:700}
+input{width:100%;height:44px;border:1px solid #dce5df;border-radius:11px;padding:0 11px;font-size:15px;background:#fbfdfb;color:var(--ink);min-width:0}
+input:focus{outline:2px solid #b8deca;border-color:var(--green)}
+.actions{display:flex;gap:9px;align-items:center;margin-top:13px;flex-wrap:wrap}
+button{border:0;border-radius:11px;padding:11px 15px;font-size:13px;font-weight:800;cursor:pointer}
+.primary{background:var(--green);color:#fff}.secondary{background:#edf3ef;color:#29483a}.danger{background:var(--redbg);color:var(--red)}.tiny{padding:8px 10px;font-size:12px}
+.tabs{display:flex;gap:8px;margin:17px 0 12px}
+.tab{background:#e7eeea;color:#53665c;flex:1}.tab.active{background:#173e30;color:white}
+.stats{display:flex;gap:9px;margin-bottom:13px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 13px;flex:1;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.stat strong{font-size:17px}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:760px;text-align:right}
+th{font-size:12px;color:#63736b;background:#f8faf8;padding:13px 12px;white-space:nowrap}
+td{padding:12px;border-top:1px solid var(--line);font-size:13px;vertical-align:middle}
+tr.due{background:#fffaf0}tr.overdue{background:#fff5f4}
+.amount{font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.date{white-space:nowrap;font-weight:700}
+.badge{display:inline-block;border-radius:20px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+.b-upcoming{background:#edf3ef;color:#52665a}.b-due{background:var(--amberbg);color:var(--amber)}.b-overdue{background:var(--redbg);color:var(--red)}.b-unpaid{background:#fff0dc;color:#98600a}.b-paid{background:var(--green2);color:var(--green)}
+.row-actions{display:flex;gap:5px;flex-wrap:wrap}
+.empty{text-align:center;padding:34px 12px;color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:11px;margin-top:10px;line-height:1.7}
+footer{color:#87948d;text-align:center;font-size:11px;margin:18px}
+.hidden{display:none!important}
+@media(max-width:650px){header{padding-top:calc(22px + env(safe-area-inset-top))}.head{align-items:flex-start}h1{font-size:22px}.today{font-size:10px;padding:7px}.fields{grid-template-columns:1fr 1fr}.fields .wide{grid-column:span 2}.panel{padding:14px}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:14px}.tabs{position:sticky;top:0;z-index:3;padding:7px 0;background:var(--bg)}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>شيكاتي</h1><div class="sub">متابعة الشيكات ومواعيد صرفها</div></div><div class="today" id="today"></div></div></header>
+<main>
+<section class="panel">
+ <div class="panel-title" id="formTitle">إضافة شيك جديد</div>
+ <form id="entryForm">
+  <div class="fields">
+   <div><label for="date">Date · التاريخ</label><input id="date" type="date" required></div>
+   <div><label for="value">Value · القيمة</label><input id="value" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+   <div class="wide"><label for="beneficiary">Beneficiary · المستفيد</label><input id="beneficiary" type="text" placeholder="اسم المستفيد" required></div>
+   <div><label for="number">Check Number · رقم الشيك</label><input id="number" type="text" placeholder="رقم الشيك" required></div>
+  </div>
+  <div class="actions"><button class="primary" type="submit" id="saveBtn">＋ إضافة الشيك</button><button class="secondary hidden" type="button" id="cancelEdit">إلغاء التعديل</button></div>
+ </form>
+ <div class="note">يتم حفظ الشيكات تلقائياً على هذا الجهاز. أدخل التاريخ بصيغة التقويم، وسيتم ترتيب الشيكات حسب أقرب موعد.</div>
+</section>
+<div class="tabs">
+ <button class="tab active" id="pendingTab" type="button">الشيكات القادمة / غير المصروفة</button>
+ <button class="tab" id="paidTab" type="button">الشيكات المصروفة</button>
+</div>
+<div class="stats">
+ <div class="stat"><small id="countLabel">عدد الشيكات غير المصروفة</small><strong id="count">0</strong></div>
+ <div class="stat"><small id="sumLabel">إجمالي قيمتها</small><strong id="sum">0</strong></div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Date · التاريخ</th><th>Value · القيمة</th><th>Beneficiary · المستفيد</th><th>Check Number · رقم الشيك</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div class="empty hidden" id="empty">لا توجد شيكات في هذه القائمة حالياً.</div>
+</div>
+<section class="panel" style="margin-top:15px">
+ <div class="panel-title">النسخ الاحتياطي والبيانات</div>
+ <div class="actions">
+  <button class="secondary" id="exportBtn" type="button">تنزيل نسخة احتياطية</button>
+  <button class="secondary" id="importBtn" type="button">استعادة نسخة</button>
+  <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+ </div>
+ <div class="note">البيانات محفوظة محلياً على هذا الجهاز والمتصفح. استخدم النسخة الاحتياطية دورياً، خصوصاً قبل تغيير الجهاز أو مسح بيانات Safari.</div>
+</section>
+<footer>شيكاتي · نسخة تجريبية محلية</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const date=$('date'), value=$('value'), beneficiary=$('beneficiary'), number=$('number');
+const entryForm=$('entryForm'), formTitle=$('formTitle'), saveBtn=$('saveBtn'), cancelEdit=$('cancelEdit');
+const pendingTab=$('pendingTab'), paidTab=$('paidTab'), rows=$('rows'), exportBtn=$('exportBtn'), importBtn=$('importBtn'), importFile=$('importFile');
+const KEY='chequati_v1';
+let checks=load(), view='pending', editing=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(checks))}
+function isoToday(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function pretty(s){if(!s)return '';let [y,m,d]=s.split('-');return `${d}-${m}-${y}`}
+function money(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2})}
+function status(c){let t=isoToday();if(c.paid)return 'paid';if(c.date<t)return 'overdue';if(c.date===t)return 'due';return 'upcoming'}
+function statusHtml(c){let s=status(c);if(s==='paid')return '<span class="badge b-paid">منصرف</span>';if(s==='overdue')return '<span class="badge b-overdue">متأخر · غير منصرف</span>';if(s==='due')return '<span class="badge b-due">موعده اليوم</span>';if(c.notPaid)return '<span class="badge b-unpaid">لم يُصرف</span>';return '<span class="badge b-upcoming">قادم</span>'}
+function render(){
+ document.getElementById('today').textContent='اليوم: '+pretty(isoToday());
+ let list=checks.filter(c=>view==='paid'?c.paid:!c.paid).sort((a,b)=>view==='paid'?(b.paidAt||'').localeCompare(a.paidAt||'')||b.date.localeCompare(a.date):a.date.localeCompare(b.date));
+ let total=list.reduce((s,c)=>s+Number(c.value),0);
+ document.getElementById('count').textContent=list.length;
+ document.getElementById('sum').textContent=money(total);
+ document.getElementById('countLabel').textContent=view==='paid'?'عدد الشيكات المصروفة':'عدد الشيكات غير المصروفة';
+ document.getElementById('sumLabel').textContent=view==='paid'?'إجمالي المصروف':'إجمالي غير المصروف';
+ document.getElementById('pendingTab').classList.toggle('active',view==='pending');
+ document.getElementById('paidTab').classList.toggle('active',view==='paid');
+ let body=document.getElementById('rows'), empty=document.getElementById('empty');body.innerHTML='';
+ empty.classList.toggle('hidden',list.length!==0);
+ list.forEach(c=>{
+  let s=status(c),tr=document.createElement('tr');tr.className=s==='due'?'due':s==='overdue'?'overdue':'';
+  let action=view==='paid'
+   ? `<button class="secondary tiny" data-act="restore" data-id="${c.id}">إرجاع للقائمة</button>`
+   : `<div class="row-actions">${(s==='due'||s==='overdue'||c.notPaid)?`<button class="primary tiny" data-act="paid" data-id="${c.id}">انصرف</button><button class="secondary tiny" data-act="notpaid" data-id="${c.id}">لم ينصرف</button>`:''}<button class="secondary tiny" data-act="edit" data-id="${c.id}">تعديل</button><button class="danger tiny" data-act="delete" data-id="${c.id}">حذف</button></div>`;
+  tr.innerHTML=`<td class="date">${pretty(c.date)}</td><td class="amount">${money(c.value)}</td><td></td><td></td><td>${statusHtml(c)}</td><td>${action}</td>`;
+  tr.children[2].textContent=c.beneficiary;tr.children[3].textContent=c.number;body.appendChild(tr);
+ });
+}
+document.getElementById('entryForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ let item={id:editing||String(Date.now()),date:date.value,value:Number(value.value),beneficiary:beneficiary.value.trim(),number:number.value.trim(),paid:false,notPaid:false};
+ if(editing){let old=checks.find(c=>c.id===editing);if(old){item.paid=old.paid;item.paidAt=old.paidAt;item.notPaid=old.notPaid}checks=checks.map(c=>c.id===editing?item:c)}
+ else checks.push(item);
+ persist();resetForm();render();
+});
+function resetForm(){editing=null;entryForm.reset();formTitle.textContent='إضافة شيك جديد';saveBtn.textContent='＋ إضافة الشيك';cancelEdit.classList.add('hidden')}
+cancelEdit.onclick=resetForm;
+pendingTab.onclick=()=>{view='pending';render()};
+paidTab.onclick=()=>{view='paid';render()};
+rows.onclick=e=>{
+ let b=e.target.closest('button[data-act]');if(!b)return;
+ let c=checks.find(x=>x.id===b.dataset.id);if(!c)return;
+ switch(b.dataset.act){
+ case 'paid':c.paid=true;c.notPaid=false;c.paidAt=isoToday();break;
+ case 'notpaid':c.notPaid=true;break;
+ case 'restore':c.paid=false;c.notPaid=false;delete c.paidAt;view='pending';break;
+ case 'edit':editing=c.id;date.value=c.date;value.value=c.value;beneficiary.value=c.beneficiary;number.value=c.number;formTitle.textContent='تعديل بيانات الشيك';saveBtn.textContent='حفظ التعديلات';cancelEdit.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});return;
+ case 'delete':if(!confirm('متأكد من حذف هذا الشيك؟'))return;checks=checks.filter(x=>x.id!==c.id);break;
+ }
+ persist();render();
+};
+exportBtn.onclick=()=>{
+ let blob=new Blob([JSON.stringify({app:'chequati',version:1,checks},null,2)],{type:'application/json'});
+ let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chequati-backup-'+isoToday()+'.json';a.click();URL.revokeObjectURL(url);
+};
+importBtn.onclick=()=>importFile.click();
+importFile.onchange=async()=>{
+ let f=importFile.files[0];if(!f)return;
+ try{let data=JSON.parse(await f.text()),arr=Array.isArray(data)?data:data.checks;if(!Array.isArray(arr))throw Error();
+ if(!confirm('استعادة النسخة ستستبدل البيانات الحالية. هل تريد المتابعة؟'))return;
+ checks=arr;persist();render();alert('تمت استعادة النسخة الاحتياطية.');
+ }catch(e){alert('الملف غير صالح أو لا يحتوي على نسخة من التطبيق.')}
+ importFile.value='';
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
