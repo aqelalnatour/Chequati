@@ -1,168 +1,108 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#10251f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="شيكاتي">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>شيكاتي | متابعة الشيكات</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173d30"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="شيكاتي">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>شيكاتي | إدارة السيولة</title>
 <style>
-:root{--bg:#f3f6f4;--card:#fff;--ink:#182a24;--muted:#718078;--line:#e4ebe6;--green:#176b50;--green2:#e7f4ed;--red:#b33b36;--redbg:#fff0ee;--amber:#9a6a0b;--amberbg:#fff6df;--shadow:0 8px 28px #1c3b2b0d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
-header{background:linear-gradient(135deg,#10251f,#1d5844);color:#fff;padding:26px 18px 22px;border-radius:0 0 24px 24px}
-.head{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:25px;margin:0 0 5px}.sub{color:#d2e4db;font-size:13px}
-.today{font-size:12px;color:#e0eee7;background:#ffffff18;padding:9px 12px;border-radius:12px;white-space:nowrap}
-main{max-width:1050px;margin:18px auto;padding:0 14px 45px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow);margin-bottom:15px}
-.panel-title{font-weight:800;font-size:16px;margin-bottom:13px}
-.fields{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:10px}
-label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px;font-weight:700}
-input{width:100%;height:44px;border:1px solid #dce5df;border-radius:11px;padding:0 11px;font-size:15px;background:#fbfdfb;color:var(--ink);min-width:0}
-input:focus{outline:2px solid #b8deca;border-color:var(--green)}
-.actions{display:flex;gap:9px;align-items:center;margin-top:13px;flex-wrap:wrap}
-button{border:0;border-radius:11px;padding:11px 15px;font-size:13px;font-weight:800;cursor:pointer}
-.primary{background:var(--green);color:#fff}.secondary{background:#edf3ef;color:#29483a}.danger{background:var(--redbg);color:var(--red)}.tiny{padding:8px 10px;font-size:12px}
-.tabs{display:flex;gap:8px;margin:17px 0 12px}
-.tab{background:#e7eeea;color:#53665c;flex:1}.tab.active{background:#173e30;color:white}
-.stats{display:flex;gap:9px;margin-bottom:13px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 13px;flex:1;min-width:0}
-.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.stat strong{font-size:17px}
-.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
-table{border-collapse:collapse;width:100%;min-width:760px;text-align:right}
-th{font-size:12px;color:#63736b;background:#f8faf8;padding:13px 12px;white-space:nowrap}
-td{padding:12px;border-top:1px solid var(--line);font-size:13px;vertical-align:middle}
-tr.due{background:#fffaf0}tr.overdue{background:#fff5f4}
-.amount{font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
-.date{white-space:nowrap;font-weight:700}
-.badge{display:inline-block;border-radius:20px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap}
-.b-upcoming{background:#edf3ef;color:#52665a}.b-due{background:var(--amberbg);color:var(--amber)}.b-overdue{background:var(--redbg);color:var(--red)}.b-unpaid{background:#fff0dc;color:#98600a}.b-paid{background:var(--green2);color:var(--green)}
-.row-actions{display:flex;gap:5px;flex-wrap:wrap}
-.empty{text-align:center;padding:34px 12px;color:var(--muted);font-size:14px}
-.note{color:var(--muted);font-size:11px;margin-top:10px;line-height:1.7}
-footer{color:#87948d;text-align:center;font-size:11px;margin:18px}
-.hidden{display:none!important}
-@media(max-width:650px){header{padding-top:calc(22px + env(safe-area-inset-top))}.head{align-items:flex-start}h1{font-size:22px}.today{font-size:10px;padding:7px}.fields{grid-template-columns:1fr 1fr}.fields .wide{grid-column:span 2}.panel{padding:14px}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:14px}.tabs{position:sticky;top:0;z-index:3;padding:7px 0;background:var(--bg)}}
-</style>
-</head>
-<body>
-<header><div class="head"><div><h1>شيكاتي</h1><div class="sub">متابعة الشيكات ومواعيد صرفها</div></div><div class="today" id="today"></div></div></header>
+:root{--bg:#f2f6f3;--card:#fff;--ink:#193329;--muted:#718078;--line:#e1eae4;--green:#23634c;--green-dark:#173d30;--soft:#e9f2ec;--red:#b63d36;--redbg:#fff0ee;--amber:#95640a;--amberbg:#fff5dc;--shadow:0 7px 24px #153e2b0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}header{background:linear-gradient(135deg,#122b23,#28654d);color:#fff;padding:calc(23px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 25px 25px}.head{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:25px;margin:0 0 4px}.sub{color:#d7e9df;font-size:13px}.today{background:#ffffff1c;padding:8px 11px;border-radius:12px;font-size:12px;white-space:nowrap}main{max-width:1050px;margin:17px auto;padding:0 13px 45px}.home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.home-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px 8px;text-align:center;box-shadow:var(--shadow);color:var(--ink);font-weight:850;font-size:14px}.home-card .ico{font-size:25px;display:block;margin-bottom:7px}.home-card.active{background:var(--green-dark);color:#fff;border-color:var(--green-dark)}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}.panel-title{font-weight:850;font-size:17px;margin-bottom:14px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field.full{grid-column:1/-1}label{display:block;font-size:12px;color:var(--muted);font-weight:800;margin-bottom:6px}input,select{width:100%;height:45px;border:1px solid #dbe5de;border-radius:11px;padding:0 11px;background:#fbfdfb;color:var(--ink);font-size:15px;min-width:0}input:focus,select:focus{outline:2px solid #b8ddc8;border-color:var(--green)}button{border:0;border-radius:11px;padding:11px 14px;font-size:13px;font-weight:850;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#eaf1ec;color:#29483a}.danger{background:var(--redbg);color:var(--red)}.tiny{padding:7px 9px;font-size:11px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.hint{font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:13px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.stat strong{font-size:18px;font-variant-numeric:tabular-nums}.stat.negative strong{color:var(--red)}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:15px;background:#fff}table{border-collapse:collapse;width:100%;min-width:650px;text-align:right}th{background:#f7faf8;color:#65756c;font-size:12px;padding:12px;white-space:nowrap}td{padding:11px 12px;border-top:1px solid var(--line);font-size:13px;vertical-align:middle}tr.warn{background:#fff9ec}.amount{font-weight:850;white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:13px}.badge{display:inline-block;border-radius:30px;padding:5px 8px;font-size:11px;font-weight:850}.ok{background:#e8f4ec;color:#23634c}.bad{background:var(--redbg);color:var(--red)}.warning{background:var(--amberbg);color:var(--amber)}.hidden{display:none!important}.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.section-head h2{font-size:18px;margin:0}.muted{color:var(--muted)}.bank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bank-grid .field{min-width:0}.balance-total{background:var(--green-dark);color:white;border-radius:16px;padding:16px;margin-bottom:13px}.balance-total small{color:#d4e7dc}.balance-total strong{display:block;font-size:27px;margin-top:5px}.forecast-list{display:grid;gap:8px}.forecast-day{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}.forecast-day strong{font-variant-numeric:tabular-nums}.forecast-day.negative{border-color:#efc3bf;background:#fff8f7}.seg{display:flex;gap:7px;margin:12px 0}.seg button{flex:1;background:#e8efea;color:#53675c}.seg button.active{background:var(--green-dark);color:#fff}.footer{text-align:center;color:#8a978f;font-size:11px;margin:18px}.inline-note{padding:11px 12px;background:#f6f9f6;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.7;margin-top:10px}.danger-note{background:var(--redbg);color:#92332e}.success-note{background:var(--soft);color:#28543e}.recurrence-box{background:#f7faf8;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:12px}
+@media(max-width:600px){h1{font-size:22px}.home-grid{gap:7px}.home-card{padding:14px 4px;font-size:12px}.home-card .ico{font-size:23px}.panel{padding:13px}.fields{gap:9px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:16px}.bank-grid{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><div class="head"><div><h1>شيكاتي</h1><div class="sub">إدارة المصاريف والشيكات والسيولة</div></div><div class="today" id="today"></div></div></header>
 <main>
-<section class="panel">
- <div class="panel-title" id="formTitle">إضافة شيك جديد</div>
- <form id="entryForm">
-  <div class="fields">
-   <div><label for="date">Date · التاريخ</label><input id="date" type="date" required></div>
-   <div><label for="value">Value · القيمة</label><input id="value" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
-   <div class="wide"><label for="beneficiary">Beneficiary · المستفيد</label><input id="beneficiary" type="text" placeholder="اسم المستفيد" required></div>
-   <div><label for="number">Check Number · رقم الشيك</label><input id="number" type="text" placeholder="رقم الشيك" required></div>
-  </div>
-  <div class="actions"><button class="primary" type="submit" id="saveBtn">＋ إضافة الشيك</button><button class="secondary hidden" type="button" id="cancelEdit">إلغاء التعديل</button></div>
- </form>
- <div class="note">يتم حفظ الشيكات تلقائياً على هذا الجهاز. أدخل التاريخ بصيغة التقويم، وسيتم ترتيب الشيكات حسب أقرب موعد.</div>
+<nav class="home-grid" aria-label="الأقسام">
+<button class="home-card active" data-page="expenses"><span class="ico">🧾</span>مصاريف</button>
+<button class="home-card" data-page="checks"><span class="ico">🗒️</span>شيكات</button>
+<button class="home-card" data-page="balances"><span class="ico">⚖️</span>ميزان الحسابات</button>
+</nav>
+<section id="page-expenses">
+ <div class="panel"><div class="panel-title" id="expenseTitle">تسجيل مصروف</div><form id="expenseForm"><div class="fields">
+  <div class="field full"><label for="expenseDetails">التفاصيل</label><input id="expenseDetails" required placeholder="وصف المصروف"></div>
+  <div class="field"><label for="expenseCategory">الحساب</label><select id="expenseCategory"><option>شخصي</option><option>عائلي</option><option>أخرى</option><option>خارجي</option><option>مشتريات</option></select></div>
+  <div class="field"><label for="expenseValue">القيمة</label><input id="expenseValue" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+  <div class="field"><label for="expenseDate">التاريخ</label><input id="expenseDate" type="date" required></div>
+ </div><div class="actions"><button class="primary" type="submit" id="expenseSave">＋ إضافة المصروف</button><button class="secondary hidden" type="button" id="expenseCancel">إلغاء</button></div></form><div class="hint">المصاريف المسجلة بتاريخ اليوم أو بتاريخ مستقبلي تُخصم من توقعات السيولة في تاريخها.</div></div>
+ <div class="stats"><div class="stat"><small>عدد المصاريف</small><strong id="expenseCount">0</strong></div><div class="stat"><small>إجمالي المصاريف المسجلة</small><strong id="expenseSum">0</strong></div></div>
+ <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>التفاصيل</th><th>الحساب</th><th>القيمة</th><th>إجراء</th></tr></thead><tbody id="expenseRows"></tbody></table><div class="empty hidden" id="expenseEmpty">لا توجد مصاريف مسجلة.</div></div>
 </section>
-<div class="tabs">
- <button class="tab active" id="pendingTab" type="button">الشيكات القادمة / غير المصروفة</button>
- <button class="tab" id="paidTab" type="button">الشيكات المصروفة</button>
-</div>
-<div class="stats">
- <div class="stat"><small id="countLabel">عدد الشيكات غير المصروفة</small><strong id="count">0</strong></div>
- <div class="stat"><small id="sumLabel">إجمالي قيمتها</small><strong id="sum">0</strong></div>
-</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Date · التاريخ</th><th>Value · القيمة</th><th>Beneficiary · المستفيد</th><th>Check Number · رقم الشيك</th><th>الحالة</th><th>الإجراء</th></tr></thead>
-<tbody id="rows"></tbody>
-</table>
-<div class="empty hidden" id="empty">لا توجد شيكات في هذه القائمة حالياً.</div>
-</div>
-<section class="panel" style="margin-top:15px">
- <div class="panel-title">النسخ الاحتياطي والبيانات</div>
- <div class="actions">
-  <button class="secondary" id="exportBtn" type="button">تنزيل نسخة احتياطية</button>
-  <button class="secondary" id="importBtn" type="button">استعادة نسخة</button>
-  <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+<section id="page-checks" class="hidden">
+ <div class="panel"><div class="panel-title" id="checkTitle">إضافة شيك جديد</div><form id="checkForm"><div class="fields">
+  <div class="field"><label for="checkDate">تاريخ الاستحقاق</label><input id="checkDate" type="date" required></div>
+  <div class="field"><label for="checkValue">القيمة</label><input id="checkValue" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+  <div class="field full"><label for="checkBeneficiary">المستفيد</label><input id="checkBeneficiary" required placeholder="اسم المستفيد"></div>
+  <div class="field"><label for="checkNumber">رقم الشيك</label><input id="checkNumber" required placeholder="رقم الشيك"></div>
+  <div class="field"><label for="checkBank">اسم البنك</label><input id="checkBank" required placeholder="اسم البنك"></div>
  </div>
- <div class="note">البيانات محفوظة محلياً على هذا الجهاز والمتصفح. استخدم النسخة الاحتياطية دورياً، خصوصاً قبل تغيير الجهاز أو مسح بيانات Safari.</div>
+ <div class="recurrence-box"><label><input id="recurring" type="checkbox" style="width:auto;height:auto;margin-left:6px"> إنشاء دفعة متكررة شهرياً بنفس القيمة</label><div id="recurrenceOptions" class="hidden"><div class="seg"><button type="button" class="active" data-repeat="count">عدد أشهر</button><button type="button" data-repeat="until">حتى تاريخ</button></div><div id="repeatCountWrap"><label for="repeatCount">عدد الدفعات (بالأشهر)</label><input id="repeatCount" type="number" min="2" max="120" value="3"></div><div id="repeatUntilWrap" class="hidden"><label for="repeatUntil">تاريخ آخر دفعة</label><input id="repeatUntil" type="date"></div><div class="hint">سيتم إنشاء شيك بتاريخ شهري مماثل لتاريخ أول دفعة، مع مراعاة آخر يوم في الشهر.</div></div></div>
+ <div class="actions"><button class="primary" type="submit" id="checkSave">＋ إضافة الشيك</button><button class="secondary hidden" type="button" id="checkCancel">إلغاء التعديل</button></div></form>
+ <div id="deficitMessage" class="inline-note danger-note hidden"></div><div class="hint">قبل حفظ الشيكات، يحسب التطبيق الرصيد المتوقع في تاريخ الاستحقاق وينبهك إذا لم يكن النقد كافياً. يمكنك الموافقة على تسجيله رغم العجز.</div></div>
+ <div class="seg"><button id="pendingTab" class="active" type="button">القادمة / غير المصروفة</button><button id="paidTab" type="button">المصروفة</button></div>
+ <div class="stats"><div class="stat"><small id="checkCountLabel">عدد الشيكات غير المصروفة</small><strong id="checkCount">0</strong></div><div class="stat"><small id="checkSumLabel">إجمالي قيمتها</small><strong id="checkSum">0</strong></div></div>
+ <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>القيمة</th><th>المستفيد</th><th>رقم الشيك</th><th>البنك</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="checkRows"></tbody></table><div class="empty hidden" id="checkEmpty">لا توجد شيكات في هذه القائمة.</div></div>
 </section>
-<footer>شيكاتي · نسخة تجريبية محلية</footer>
+<section id="page-balances" class="hidden">
+ <div class="panel"><div class="panel-title">الأرصدة الحالية والتوقعات اليومية</div><div class="bank-grid">
+  <div class="field"><label for="cashbox">الصندوق الرئيسي</label><input id="cashbox" type="number" step="0.01" placeholder="0.00"></div>
+  <div class="field"><label for="arab">البنك العربي</label><input id="arab" type="number" step="0.01" placeholder="0.00"></div>
+  <div class="field"><label for="click">كليك</label><input id="click" type="number" step="0.01" placeholder="0.00"></div>
+  <div class="field"><label for="union">الاتحاد</label><input id="union" type="number" step="0.01" placeholder="0.00"></div>
+  <div class="field"><label for="dailyExpense">المصاريف اليومية المتوقعة</label><input id="dailyExpense" type="number" min="0" step="0.01" placeholder="0.00"></div>
+  <div class="field"><label for="dailyIncome">الدخل المتوقع اليومي</label><input id="dailyIncome" type="number" min="0" step="0.01" placeholder="0.00"></div>
+ </div><div class="actions"><button class="primary" id="saveBalances" type="button">حفظ الأرصدة</button></div><div class="hint">أدخل أرصدة الصندوق والحسابات كما هي الآن. الدخل المتوقع يضاف يومياً، والمصاريف اليومية المتوقعة تخصم يومياً من اليوم فصاعداً.</div></div>
+ <div class="balance-total"><small>إجمالي النقد الموجود حالياً (الأرصدة الأربعة)</small><strong id="cashNow">0.00</strong></div>
+ <div class="stats"><div class="stat" id="todayForecastCard"><small>الرصيد المتوقع بنهاية اليوم</small><strong id="todayForecast">0.00</strong></div><div class="stat"><small>أقرب شيك غير مصروف</small><strong id="nextCheck">—</strong></div></div>
+ <div class="panel"><div class="section-head"><h2>توقع الرصيد حسب الأيام</h2><span class="badge ok">يشمل الشيكات والمصاريف</span></div><div class="hint" style="margin:0 0 10px">كل يوم يبدأ برصيد اليوم السابق، ثم يضاف الدخل اليومي ويخصم المصروف اليومي والمصاريف المسجلة والشيكات المستحقة غير المصروفة.</div><div id="forecastList" class="forecast-list"></div></div>
+ <div class="panel"><div class="panel-title">النسخ الاحتياطي</div><div class="actions"><button class="secondary" id="exportBtn">تنزيل نسخة احتياطية</button><button class="secondary" id="importBtn">استعادة نسخة</button><input id="importFile" class="hidden" type="file" accept="application/json"></div><div class="hint">البيانات محفوظة محلياً على جهازك. احتفظ بنسخة احتياطية بشكل دوري.</div></div>
+</section>
+<div class="footer">شيكاتي · نسخة تجريبية لإدارة السيولة · يعمل محلياً</div>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-const date=$('date'), value=$('value'), beneficiary=$('beneficiary'), number=$('number');
-const entryForm=$('entryForm'), formTitle=$('formTitle'), saveBtn=$('saveBtn'), cancelEdit=$('cancelEdit');
-const pendingTab=$('pendingTab'), paidTab=$('paidTab'), rows=$('rows'), exportBtn=$('exportBtn'), importBtn=$('importBtn'), importFile=$('importFile');
-const KEY='chequati_v1';
-let checks=load(), view='pending', editing=null;
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(checks))}
-function isoToday(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function pretty(s){if(!s)return '';let [y,m,d]=s.split('-');return `${d}-${m}-${y}`}
-function money(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2})}
-function status(c){let t=isoToday();if(c.paid)return 'paid';if(c.date<t)return 'overdue';if(c.date===t)return 'due';return 'upcoming'}
-function statusHtml(c){let s=status(c);if(s==='paid')return '<span class="badge b-paid">منصرف</span>';if(s==='overdue')return '<span class="badge b-overdue">متأخر · غير منصرف</span>';if(s==='due')return '<span class="badge b-due">موعده اليوم</span>';if(c.notPaid)return '<span class="badge b-unpaid">لم يُصرف</span>';return '<span class="badge b-upcoming">قادم</span>'}
-function render(){
- document.getElementById('today').textContent='اليوم: '+pretty(isoToday());
- let list=checks.filter(c=>view==='paid'?c.paid:!c.paid).sort((a,b)=>view==='paid'?(b.paidAt||'').localeCompare(a.paidAt||'')||b.date.localeCompare(a.date):a.date.localeCompare(b.date));
- let total=list.reduce((s,c)=>s+Number(c.value),0);
- document.getElementById('count').textContent=list.length;
- document.getElementById('sum').textContent=money(total);
- document.getElementById('countLabel').textContent=view==='paid'?'عدد الشيكات المصروفة':'عدد الشيكات غير المصروفة';
- document.getElementById('sumLabel').textContent=view==='paid'?'إجمالي المصروف':'إجمالي غير المصروف';
- document.getElementById('pendingTab').classList.toggle('active',view==='pending');
- document.getElementById('paidTab').classList.toggle('active',view==='paid');
- let body=document.getElementById('rows'), empty=document.getElementById('empty');body.innerHTML='';
- empty.classList.toggle('hidden',list.length!==0);
- list.forEach(c=>{
-  let s=status(c),tr=document.createElement('tr');tr.className=s==='due'?'due':s==='overdue'?'overdue':'';
-  let action=view==='paid'
-   ? `<button class="secondary tiny" data-act="restore" data-id="${c.id}">إرجاع للقائمة</button>`
-   : `<div class="row-actions">${(s==='due'||s==='overdue'||c.notPaid)?`<button class="primary tiny" data-act="paid" data-id="${c.id}">انصرف</button><button class="secondary tiny" data-act="notpaid" data-id="${c.id}">لم ينصرف</button>`:''}<button class="secondary tiny" data-act="edit" data-id="${c.id}">تعديل</button><button class="danger tiny" data-act="delete" data-id="${c.id}">حذف</button></div>`;
-  tr.innerHTML=`<td class="date">${pretty(c.date)}</td><td class="amount">${money(c.value)}</td><td></td><td></td><td>${statusHtml(c)}</td><td>${action}</td>`;
-  tr.children[2].textContent=c.beneficiary;tr.children[3].textContent=c.number;body.appendChild(tr);
- });
-}
-document.getElementById('entryForm').addEventListener('submit',e=>{
- e.preventDefault();
- let item={id:editing||String(Date.now()),date:date.value,value:Number(value.value),beneficiary:beneficiary.value.trim(),number:number.value.trim(),paid:false,notPaid:false};
- if(editing){let old=checks.find(c=>c.id===editing);if(old){item.paid=old.paid;item.paidAt=old.paidAt;item.notPaid=old.notPaid}checks=checks.map(c=>c.id===editing?item:c)}
- else checks.push(item);
- persist();resetForm();render();
-});
-function resetForm(){editing=null;entryForm.reset();formTitle.textContent='إضافة شيك جديد';saveBtn.textContent='＋ إضافة الشيك';cancelEdit.classList.add('hidden')}
-cancelEdit.onclick=resetForm;
-pendingTab.onclick=()=>{view='pending';render()};
-paidTab.onclick=()=>{view='paid';render()};
-rows.onclick=e=>{
- let b=e.target.closest('button[data-act]');if(!b)return;
- let c=checks.find(x=>x.id===b.dataset.id);if(!c)return;
- switch(b.dataset.act){
- case 'paid':c.paid=true;c.notPaid=false;c.paidAt=isoToday();break;
- case 'notpaid':c.notPaid=true;break;
- case 'restore':c.paid=false;c.notPaid=false;delete c.paidAt;view='pending';break;
- case 'edit':editing=c.id;date.value=c.date;value.value=c.value;beneficiary.value=c.beneficiary;number.value=c.number;formTitle.textContent='تعديل بيانات الشيك';saveBtn.textContent='حفظ التعديلات';cancelEdit.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});return;
- case 'delete':if(!confirm('متأكد من حذف هذا الشيك؟'))return;checks=checks.filter(x=>x.id!==c.id);break;
- }
- persist();render();
+const $=id=>document.getElementById(id), KEY='chequati_v2';
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const addMonths=(iso,n)=>{let [y,m,d]=iso.split('-').map(Number);let first=new Date(y,m-1+n,1),last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();return `${first.getFullYear()}-${String(first.getMonth()+1).padStart(2,'0')}-${String(Math.min(d,last)).padStart(2,'0')}`};
+const fmtDate=s=>{if(!s)return '—';let [y,m,d]=s.split('-');return `${d}-${m}-${y}`};
+const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const blank=()=>({checks:[],expenses:[],balances:{cashbox:0,arab:0,click:0,union:0,dailyExpense:0,dailyIncome:0}});
+let data=(()=>{try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}})();
+if(!Array.isArray(data.checks))data.checks=[];if(!Array.isArray(data.expenses))data.expenses=[];data.balances={...blank().balances,...(data.balances||{})};
+let checkView='pending',editingCheck=null,editingExpense=null,repeatMode='count';
+const persist=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const sumBalances=()=>['cashbox','arab','click','union'].reduce((s,k)=>s+Number(data.balances[k]||0),0);
+const unpaidChecks=()=>data.checks.filter(c=>!c.paid);
+const flowForDay=(day,excludeId=null)=>{
+ const b=data.balances,exp=data.expenses.filter(x=>x.date===day).reduce((s,x)=>s+Number(x.value),0),checks=unpaidChecks().filter(x=>x.date===day&&x.id!==excludeId).reduce((s,x)=>s+Number(x.value),0);
+ return Number(b.dailyIncome||0)-Number(b.dailyExpense||0)-exp-checks;
 };
-exportBtn.onclick=()=>{
- let blob=new Blob([JSON.stringify({app:'chequati',version:1,checks},null,2)],{type:'application/json'});
- let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chequati-backup-'+isoToday()+'.json';a.click();URL.revokeObjectURL(url);
-};
-importBtn.onclick=()=>importFile.click();
-importFile.onchange=async()=>{
- let f=importFile.files[0];if(!f)return;
- try{let data=JSON.parse(await f.text()),arr=Array.isArray(data)?data:data.checks;if(!Array.isArray(arr))throw Error();
- if(!confirm('استعادة النسخة ستستبدل البيانات الحالية. هل تريد المتابعة؟'))return;
- checks=arr;persist();render();alert('تمت استعادة النسخة الاحتياطية.');
- }catch(e){alert('الملف غير صالح أو لا يحتوي على نسخة من التطبيق.')}
- importFile.value='';
-};
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-render();
-</script>
-</body></html>
+function forecastTo(day, extraChecks=[],excludeId=null){let bal=sumBalances(),cur=todayISO();if(day<cur)return bal;let result=bal;for(let d=new Date(cur+'T12:00:00');d<=new Date(day+'T12:00:00');d.setDate(d.getDate()+1)){let iso=d.toISOString().slice(0,10);result+=flowForDay(iso,excludeId);result-=extraChecks.filter(c=>c.date===iso).reduce((s,c)=>s+Number(c.value),0)}return result}
+function makeRecurring(base,mode,count,until){let out=[];let max=mode==='count'?Math.max(1,Math.min(120,Number(count)||1)):120;for(let i=0;i<max;i++){let date=addMonths(base.date,i);if(mode==='until'&&date>until)break;out.push({...base,id:`${Date.now()}_${i}_${Math.random().toString(36).slice(2,7)}`,date,paid:false,notPaid:false,createdAt:todayISO()})}return out}
+function updateHeader(){$('today').textContent='اليوم: '+fmtDate(todayISO())}
+function showPage(page){['expenses','checks','balances'].forEach(p=>$('page-'+p).classList.toggle('hidden',p!==page));document.querySelectorAll('.home-card').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='balances')renderBalances()}
+document.querySelectorAll('.home-card').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+// Expenses
+function resetExpense(){editingExpense=null;$('expenseForm').reset();$('expenseDate').value=todayISO();$('expenseTitle').textContent='تسجيل مصروف';$('expenseSave').textContent='＋ إضافة المصروف';$('expenseCancel').classList.add('hidden')}
+$('expenseForm').onsubmit=e=>{e.preventDefault();let item={id:editingExpense||String(Date.now()),date:$('expenseDate').value,details:$('expenseDetails').value.trim(),category:$('expenseCategory').value,value:Number($('expenseValue').value)};if(editingExpense)data.expenses=data.expenses.map(x=>x.id===editingExpense?item:x);else data.expenses.push(item);persist();resetExpense();renderExpenses();renderBalances()};
+$('expenseCancel').onclick=resetExpense;
+function renderExpenses(){let list=[...data.expenses].sort((a,b)=>b.date.localeCompare(a.date));$('expenseCount').textContent=list.length;$('expenseSum').textContent=money(list.reduce((s,x)=>s+Number(x.value),0));let body=$('expenseRows');body.innerHTML='';$('expenseEmpty').classList.toggle('hidden',!!list.length);list.forEach(x=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${fmtDate(x.date)}</td><td></td><td></td><td class="amount">${money(x.value)}</td><td><button class="secondary tiny" data-edit-exp="${x.id}">تعديل</button> <button class="danger tiny" data-del-exp="${x.id}">حذف</button></td>`;tr.children[1].textContent=x.details;tr.children[2].textContent=x.category;body.appendChild(tr)});}
+$('expenseRows').onclick=e=>{let ed=e.target.closest('[data-edit-exp]'),del=e.target.closest('[data-del-exp]');if(ed){let x=data.expenses.find(z=>z.id===ed.dataset.editExp);if(!x)return;editingExpense=x.id;$('expenseDate').value=x.date;$('expenseDetails').value=x.details;$('expenseCategory').value=x.category;$('expenseValue').value=x.value;$('expenseTitle').textContent='تعديل مصروف';$('expenseSave').textContent='حفظ التعديلات';$('expenseCancel').classList.remove('hidden');scrollTo({top:0,behavior:'smooth'})}if(del){if(!confirm('حذف هذا المصروف؟'))return;data.expenses=data.expenses.filter(x=>x.id!==del.dataset.delExp);persist();renderExpenses();renderBalances()}};
+// Checks and recurrence
+$('recurring').onchange=()=>$('recurrenceOptions').classList.toggle('hidden',!$('recurring').checked);
+document.querySelectorAll('[data-repeat]').forEach(b=>b.onclick=()=>{repeatMode=b.dataset.repeat;document.querySelectorAll('[data-repeat]').forEach(x=>x.classList.toggle('active',x===b));$('repeatCountWrap').classList.toggle('hidden',repeatMode!=='count');$('repeatUntilWrap').classList.toggle('hidden',repeatMode!=='until')});
+function resetCheck(){editingCheck=null;$('checkForm').reset();$('checkDate').value=todayISO();$('recurrenceOptions').classList.add('hidden');$('checkTitle').textContent='إضافة شيك جديد';$('checkSave').textContent='＋ إضافة الشيك';$('checkCancel').classList.add('hidden');$('deficitMessage').classList.add('hidden')}
+$('checkCancel').onclick=resetCheck;
+function renderChecks(){let list=data.checks.filter(c=>checkView==='paid'?c.paid:!c.paid).sort((a,b)=>checkView==='paid'?(b.paidAt||'').localeCompare(a.paidAt||''):a.date.localeCompare(b.date));$('checkCount').textContent=list.length;$('checkSum').textContent=money(list.reduce((s,c)=>s+Number(c.value),0));$('checkCountLabel').textContent=checkView==='paid'?'عدد الشيكات المصروفة':'عدد الشيكات غير المصروفة';$('checkSumLabel').textContent=checkView==='paid'?'إجمالي المصروف':'إجمالي غير المصروف';$('pendingTab').classList.toggle('active',checkView==='pending');$('paidTab').classList.toggle('active',checkView==='paid');let body=$('checkRows');body.innerHTML='';$('checkEmpty').classList.toggle('hidden',!!list.length);list.forEach(c=>{let st=c.paid?'منصرف':c.date<todayISO()?'متأخر':c.date===todayISO()?'موعده اليوم':'قادم';let tr=document.createElement('tr');tr.className=!c.paid&&c.date<=todayISO()?'warn':'';tr.innerHTML=`<td>${fmtDate(c.date)}</td><td class="amount">${money(c.value)}</td><td></td><td></td><td></td><td><span class="badge ${c.paid?'ok':c.date<todayISO()?'bad':c.date===todayISO()?'warning':'ok'}">${st}</span></td><td>${c.paid?'<button class="secondary tiny" data-restore="'+c.id+'">إرجاع</button>':'<button class="primary tiny" data-paid="'+c.id+'">انصرف</button> <button class="secondary tiny" data-edit-check="'+c.id+'">تعديل</button> <button class="danger tiny" data-del-check="'+c.id+'">حذف</button>'}</td>`;tr.children[2].textContent=c.beneficiary;tr.children[3].textContent=c.number;tr.children[4].textContent=c.bank;body.appendChild(tr)})}
+$('pendingTab').onclick=()=>{checkView='pending';renderChecks()};$('paidTab').onclick=()=>{checkView='paid';renderChecks()};
+$('checkRows').onclick=e=>{let b=e.target.closest('button');if(!b)return;let id=b.dataset.paid||b.dataset.restore||b.dataset.editCheck||b.dataset.delCheck,c=data.checks.find(x=>x.id===id);if(!c)return;if(b.dataset.paid){c.paid=true;c.paidAt=todayISO()}else if(b.dataset.restore){c.paid=false;delete c.paidAt;checkView='pending'}else if(b.dataset.editCheck){editingCheck=c.id;$('checkDate').value=c.date;$('checkValue').value=c.value;$('checkBeneficiary').value=c.beneficiary;$('checkNumber').value=c.number;$('checkBank').value=c.bank;$('checkTitle').textContent='تعديل بيانات الشيك';$('checkSave').textContent='حفظ التعديلات';$('checkCancel').classList.remove('hidden');scrollTo({top:0,behavior:'smooth'});return}else if(b.dataset.delCheck){if(!confirm('حذف هذا الشيك؟'))return;data.checks=data.checks.filter(x=>x.id!==id)}persist();renderChecks();renderBalances()};
+$('checkForm').onsubmit=e=>{e.preventDefault();let base={date:$('checkDate').value,value:Number($('checkValue').value),beneficiary:$('checkBeneficiary').value.trim(),number:$('checkNumber').value.trim(),bank:$('checkBank').value.trim()};let candidates;if(editingCheck){let old=data.checks.find(c=>c.id===editingCheck);candidates=[{...old,...base,id:editingCheck}]}else if($('recurring').checked){candidates=makeRecurring(base,repeatMode,$('repeatCount').value,$('repeatUntil').value);if(!candidates.length){alert('تأكد من تاريخ آخر دفعة.');return}}else candidates=[{...base,id:String(Date.now()),paid:false,notPaid:false,createdAt:todayISO()}];
+ let forecastIssues=candidates.map(c=>({c,balance:forecastTo(c.date,candidates.filter(x=>x!==c),editingCheck)})).filter(x=>x.balance-Number(x.c.value)<-0.00001);
+ if(forecastIssues.length){let worst=forecastIssues.reduce((a,b)=>a.balance-Number(a.c.value)<b.balance-Number(b.c.value)?a:b);let deficit=Math.abs(worst.balance-Number(worst.c.value));$('deficitMessage').textContent=`تنبيه: الرصيد المتوقع بعد هذا الشيك بتاريخ ${fmtDate(worst.c.date)} سيكون ناقصاً بمقدار ${money(deficit)}. يمكنك الموافقة والمتابعة إذا لا توجد مشكلة.`;$('deficitMessage').classList.remove('hidden');if(!confirm(`تنبيه عجز نقدي!\nبتاريخ ${fmtDate(worst.c.date)} سيكون العجز المتوقع ${money(deficit)}.\nهل توافق على تسجيل ${candidates.length>1?'الدفعات المتكررة':'الشيك'} رغم العجز؟`))return}
+ if(editingCheck)data.checks=data.checks.map(c=>c.id===editingCheck?candidates[0]:c);else data.checks.push(...candidates);persist();resetCheck();renderChecks();renderBalances();alert(editingCheck?'تم تحديث الشيك.':`تمت إضافة ${candidates.length} شيك${candidates.length>1?'ات':''} بنجاح.`)};
+// Balances and projections
+function fillBalances(){Object.keys(data.balances).forEach(k=>$(k).value=data.balances[k]??0)}
+$('saveBalances').onclick=()=>{Object.keys(data.balances).forEach(k=>data.balances[k]=Number($(k).value||0));persist();renderBalances();alert('تم حفظ الأرصدة.')};
+function renderBalances(){if(!$('cashNow'))return;let b=sumBalances();$('cashNow').textContent=money(b);let todayBal=forecastTo(todayISO());$('todayForecast').textContent=money(todayBal);$('todayForecastCard').classList.toggle('negative',todayBal<0);let next=unpaidChecks().filter(c=>c.date>=todayISO()).sort((a,b)=>a.date.localeCompare(b.date))[0];$('nextCheck').textContent=next?`${fmtDate(next.date)} · ${money(next.value)}`:'لا يوجد';let last=[...unpaidChecks().map(c=>c.date),...data.expenses.filter(x=>x.date>=todayISO()).map(x=>x.date)].sort().pop()||todayISO();let end=new Date(last+'T12:00:00');end.setDate(end.getDate()+30);let max=end.toISOString().slice(0,10);let d=new Date(todayISO()+'T12:00:00'),bal=b,items=[];for(let i=0;i<370&&d.toISOString().slice(0,10)<=max;i++,d.setDate(d.getDate()+1)){let iso=d.toISOString().slice(0,10);bal+=flowForDay(iso);items.push({date:iso,balance:bal,checks:unpaidChecks().filter(c=>c.date===iso).reduce((s,c)=>s+Number(c.value),0),expenses:data.expenses.filter(x=>x.date===iso).reduce((s,x)=>s+Number(x.value),0)})}let box=$('forecastList');box.innerHTML='';items.slice(0,45).forEach(x=>{let div=document.createElement('div');div.className='forecast-day'+(x.balance<0?' negative':'');let left=document.createElement('div');left.innerHTML=`<strong>${fmtDate(x.date)}</strong><div class="hint" style="margin:3px 0 0">شيكات: ${money(x.checks)} · مصاريف مسجلة: ${money(x.expenses)}</div>`;let right=document.createElement('strong');right.textContent=money(x.balance);right.style.color=x.balance<0?'var(--red)':'var(--ink)';div.append(left,right);box.appendChild(div)});if(!items.length)box.innerHTML='<div class="empty">لا توجد توقعات.</div>'}
+// Backup
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({app:'chequati',version:2,...data},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chequati-backup-'+todayISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async()=>{let f=$('importFile').files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.checks)||!Array.isArray(x.expenses)||!x.balances)throw Error();if(!confirm('ستستبدل النسخة الاحتياطية البيانات الحالية. متابعة؟'))return;data={checks:x.checks,expenses:x.expenses,balances:{...blank().balances,...x.balances}};persist();fillBalances();renderAll();alert('تمت الاستعادة.')}catch(e){alert('ملف النسخة الاحتياطية غير صالح.')} $('importFile').value=''};
+function renderAll(){updateHeader();renderExpenses();renderChecks();renderBalances()}
+fillBalances();$('expenseDate').value=todayISO();$('checkDate').value=todayISO();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));renderAll();
+</script></body></html>
