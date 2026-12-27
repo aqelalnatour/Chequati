@@ -101,7 +101,41 @@ function fillBalances(){Object.keys(data.balances).forEach(k=>$(k).value=data.ba
 let forecastRowsData=[];const forecastDefs=[{label:'التاريخ',get:x=>fmtDate(x.date)},{label:'الشيكات',get:x=>money(x.checks)},{label:'المصاريف الثابتة',get:x=>money(x.fixedExpenses)},{label:'الرصيد المتوقع',get:x=>money(x.balance)},{label:'المتاح بعد الأمان',get:x=>money(x.available)}];
 function renderForecastRows(){let list=forecastRowsData.filter(x=>filterMatch(x,forecastDefs,'forecastFilters'));let body=$('forecastRows');body.innerHTML='';$('forecastEmpty').classList.toggle('hidden',!!list.length);list.forEach(x=>{let tr=document.createElement('tr');if(x.balance<0)tr.className='warn';tr.innerHTML=`<td>${fmtDate(x.date)}</td><td class="amount">${money(x.checks)}</td><td class="amount">${money(x.fixedExpenses)}</td><td class="amount" style="color:${x.balance<0?'var(--red)':'var(--ink)'}">${money(x.balance)}</td><td class="amount" style="color:${x.available<0?'var(--red)':'var(--ink)'}">${money(x.available)}</td>`;body.appendChild(tr)})}
 function renderBalances(){let b=sumBalances();$('cashNow').textContent=money(b);let todayBal=forecastTo(todayISO());$('todayForecast').textContent=money(todayBal);$('todayForecastCard').classList.toggle('negative',todayBal<Number(data.balances.reserveBalance||0));$('cashAvailable').textContent=money(b-Number(data.balances.reserveBalance||0));let next=unpaidChecks().filter(c=>c.date>=todayISO()).sort((a,b)=>a.date.localeCompare(b.date))[0];$('nextCheck').textContent=next?`${fmtDate(next.date)} · ${money(next.value)}`:'لا يوجد';let last=[...unpaidChecks().map(c=>c.date),...data.fixedExpenses.filter(x=>x.date>=todayISO()).map(x=>x.date),...data.expenses.filter(x=>x.date>=todayISO()).map(x=>x.date)].sort().pop()||todayISO(),end=new Date(last+'T12:00:00');end.setDate(end.getDate()+30);let max=end.toISOString().slice(0,10),d=new Date(todayISO()+'T12:00:00'),bal=b,items=[];for(let i=0;i<370&&d.toISOString().slice(0,10)<=max;i++,d.setDate(d.getDate()+1)){let iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,dayChecks=unpaidChecks().filter(c=>c.date===iso).reduce((s,c)=>s+Number(c.value),0),dayFixedExpenses=data.fixedExpenses.filter(x=>x.date===iso).reduce((s,x)=>s+Number(x.value),0);bal+=flowForDay(iso);if(dayChecks>0||dayFixedExpenses>0)items.push({date:iso,balance:bal,available:bal-Number(data.balances.reserveBalance||0),checks:dayChecks,fixedExpenses:dayFixedExpenses})}forecastRowsData=items;buildFilters('forecastFilters',forecastDefs,items,renderForecastRows);renderForecastRows()}
-$('runCheckTest').onclick=()=>{let date=$('testCheckDate').value,value=Number($('testCheckValue').value);if(!date||value<=0){alert('أدخل تاريخ الشيك وقيمته أولاً.');return}let before=forecastTo(date),after=before-value,reserve=Number(data.balances.reserveBalance||0),deficit=Math.max(0,reserve-after),ok=after>=reserve-0.00001,box=$('checkTestResult');box.className='check-test-result '+(ok?'success-note':'danger-note');box.innerHTML=`الرصيد المتوقع قبل الشيك: <strong>${money(before)}</strong><br>الرصيد بعد الشيك: <strong>${money(after)}</strong><br>رصيد الأمان: <strong>${money(reserve)}</strong><br>${ok?'الرصيد يكفي مع الحفاظ على رصيد الأمان.':'سينخفض الرصيد عن رصيد الأمان بمقدار '+money(deficit)+'.'}`;let btn=document.createElement('button');btn.type='button';btn.className='primary';btn.style.marginTop='10px';btn.textContent='أكمل تسجيل الشيك';btn.onclick=()=>{showPage('checks');resetCheck();$('checkDate').value=date;$('checkValue').value=value;$('checkBeneficiary').focus();window.scrollTo({top:0,behavior:'smooth'})};box.appendChild(btn);box.classList.remove('hidden')};
+function nearestSafeCheckDate(startDate,value,reserve){
+  const today=todayISO();
+  let candidate=startDate<today?today:startDate;
+  let balance=forecastTo(candidate);
+  for(let i=0;i<=3650;i++){
+    if(balance-value>=reserve-0.00001)return candidate;
+    const next=new Date(candidate+'T12:00:00');
+    next.setDate(next.getDate()+1);
+    candidate=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}-${String(next.getDate()).padStart(2,'0')}`;
+    balance+=flowForDay(candidate);
+  }
+  return null;
+}
+$('runCheckTest').onclick=()=>{
+  let date=$('testCheckDate').value,value=Number($('testCheckValue').value);
+  if(!date||value<=0){alert('أدخل تاريخ الشيك وقيمته أولاً.');return}
+  let before=forecastTo(date),after=before-value,reserve=Number(data.balances.reserveBalance||0),
+      deficit=Math.max(0,reserve-after),ok=after>=reserve-0.00001,
+      suggested=nearestSafeCheckDate(date,value,reserve),box=$('checkTestResult');
+  box.className='check-test-result '+(ok?'success-note':'danger-note');
+  box.innerHTML=`الرصيد المتوقع قبل الشيك: <strong>${money(before)}</strong><br>الرصيد بعد الشيك: <strong>${money(after)}</strong><br>رصيد الأمان: <strong>${money(reserve)}</strong><br>${ok?'الرصيد يكفي مع الحفاظ على رصيد الأمان.':'سينخفض الرصيد عن رصيد الأمان بمقدار '+money(deficit)+'.'}`;
+  const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='10px';
+  const complete=document.createElement('button');complete.type='button';complete.className='primary';complete.textContent='أكمل تسجيل الشيك';
+  complete.onclick=()=>{showPage('checks');resetCheck();$('checkDate').value=date;$('checkValue').value=value;$('checkBeneficiary').focus();window.scrollTo({top:0,behavior:'smooth'})};
+  actions.appendChild(complete);
+  if(suggested){
+    const useDate=document.createElement('button');useDate.type='button';useDate.className='secondary';
+    useDate.textContent='التاريخ المقترح: '+fmtDate(suggested);
+    useDate.onclick=()=>{$('testCheckDate').value=suggested;$('runCheckTest').click()};
+    actions.appendChild(useDate);
+  }else{
+    const note=document.createElement('div');note.textContent='لم يتم العثور على تاريخ آمن خلال السنوات العشر القادمة وفقاً للتوقعات الحالية.';note.style.marginTop='8px';actions.appendChild(note);
+  }
+  box.appendChild(actions);box.classList.remove('hidden')
+};
 // Excel-compatible XML workbook (.xls) exports
 function xmlEscape(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
 function exportExcel(filename,sheetName,rows){let xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="'+xmlEscape(sheetName)+'"><Table>';rows.forEach(row=>{xml+='<Row>';row.forEach((v,i)=>{let numeric=typeof v==='number'&&Number.isFinite(v);xml+='<Cell><Data ss:Type="'+(numeric?'Number':'String')+'">'+xmlEscape(v)+'</Data></Cell>'});xml+='</Row>'});xml+='</Table></Worksheet></Workbook>';let blob=new Blob(['\ufeff',xml],{type:'application/vnd.ms-excel;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
@@ -123,6 +157,6 @@ fillBalances();$('expenseDate').value=todayISO();$('checkDate').value=todayISO()
 if(recoveredAutoBackup)setBackupStatus('تم استرجاع البيانات تلقائياً من آخر نسخة احتياطية داخلية لأن بيانات الحفظ الرئيسية لم تكن متاحة.',true);else if(!localStorage.getItem(AUTO_BACKUP_KEY)){try{persist()}catch(e){setBackupStatus('تعذر إنشاء النسخة الاحتياطية الداخلية. نزّل نسخة خارجية من فضلك.',true)}}
 function showUpdateNotice(){const n=$('updateNotice');if(n)n.classList.remove('hidden')}
 $('reloadUpdateBtn').onclick=()=>location.reload();$('laterUpdateBtn').onclick=()=>$('updateNotice').classList.add('hidden');
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',async()=>{const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)showUpdateNotice()});try{const reg=await navigator.serviceWorker.register('./sw.js?v=14');reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdateNotice()})});reg.update().catch(()=>{})}catch(e){}});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',async()=>{const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)showUpdateNotice()});try{const reg=await navigator.serviceWorker.register('./sw.js?v=15');reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdateNotice()})});reg.update().catch(()=>{})}catch(e){}});
 renderAll();
 </script></body></html>
