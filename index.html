@@ -150,10 +150,22 @@ let pendingFixedEdit=null;
 function finishFixedEdit(applyFuture){
  const {old,base}=pendingFixedEdit||{};if(!old)return;
  if(applyFuture){
+  // Keep installments linked by their sequence number, not their current calendar date.
   let series=data.fixedExpenses.filter(x=>x.groupId===old.groupId).sort((a,b)=>(Number(a.seriesIndex??999999)-Number(b.seriesIndex??999999))||a.date.localeCompare(b.date));
-  let selectedIndex=series.findIndex(x=>x.id===old.id);if(selectedIndex<0)selectedIndex=series.findIndex(x=>x.date===old.date);
+  let selectedPosition=series.findIndex(x=>x.id===old.id);
+  if(selectedPosition<0)selectedPosition=series.findIndex(x=>x.date===old.date);
+  if(selectedPosition<0)selectedPosition=0;
+  let selectedSeriesIndex=Number(series[selectedPosition]?.seriesIndex??selectedPosition);
   let interval=Math.max(1,Number(old.repeatInterval)||1);
-  series.filter(x=>x.date>=old.date).forEach(x=>{let idx=series.findIndex(z=>z.id===x.id),offset=idx-selectedIndex;let updated={...x,...base,id:x.id};updated.date=addMonths(base.date,Math.max(0,offset)*interval);data.fixedExpenses[data.fixedExpenses.findIndex(z=>z.id===x.id)]=updated;});
+  series.forEach((x,position)=>{
+   let sequenceIndex=Number(x.seriesIndex??position);
+   if(sequenceIndex<selectedSeriesIndex)return;
+   let offset=sequenceIndex-selectedSeriesIndex;
+   let updated={...x,...base,id:x.id,groupId:old.groupId,seriesIndex:x.seriesIndex??sequenceIndex,repeatInterval:interval};
+   updated.date=addMonths(base.date,offset*interval);
+   let targetIndex=data.fixedExpenses.findIndex(z=>z.id===x.id);
+   if(targetIndex>=0)data.fixedExpenses[targetIndex]=updated;
+  });
  }else{data.fixedExpenses=data.fixedExpenses.map(x=>x.id===old.id?{...old,...base,id:old.id}:x);}
  pendingFixedEdit=null;$('fixedEditModal').classList.add('hidden');persist();resetFixed();renderAll();alert('تم حفظ المصاريف الثابتة.');
 }
@@ -161,7 +173,7 @@ $('fixedEditThisOnly').onclick=()=>finishFixedEdit(false);
 $('fixedEditFuture').onclick=()=>finishFixedEdit(true);
 $('fixedForm').onsubmit=e=>{
  e.preventDefault();let base={details:$('fixedDetails').value.trim(),value:Number($('fixedValue').value),date:$('fixedDate').value,number:$('fixedNumber').value.trim(),bank:$('fixedBank').value.trim()},items=[];
- if(editingFixed){let old=data.fixedExpenses.find(x=>x.id===editingFixed);if(!old){alert('لم يتم العثور على الدفعة المطلوبة.');return;}if(old.groupId){let later=data.fixedExpenses.filter(x=>x.groupId===old.groupId&&x.date>=old.date);if(later.length>1){pendingFixedEdit={old,base};$('fixedEditModal').classList.remove('hidden');return;}}pendingFixedEdit={old,base};finishFixedEdit(false);return;
+ if(editingFixed){let old=data.fixedExpenses.find(x=>x.id===editingFixed);if(!old){alert('لم يتم العثور على الدفعة المطلوبة.');return;}if(old.groupId){let series=data.fixedExpenses.filter(x=>x.groupId===old.groupId).sort((a,b)=>(Number(a.seriesIndex??999999)-Number(b.seriesIndex??999999))||a.date.localeCompare(b.date));let selectedIndex=series.findIndex(x=>x.id===old.id);if(selectedIndex<0)selectedIndex=series.findIndex(x=>x.date===old.date);if(selectedIndex>=0&&series.length-selectedIndex>1){pendingFixedEdit={old,base};$('fixedEditModal').classList.remove('hidden');return;}}pendingFixedEdit={old,base};finishFixedEdit(false);return;
  }else if($('fixedRecurring').checked){let max=fixedRepeatMode==='count'?Math.max(2,Math.min(120,Number($('fixedCount').value)||2)):120,interval=Math.max(1,Number($('fixedRepeatInterval').value)||1),groupId='fixedseries_'+Date.now();for(let i=0;i<max;i++){let date=addMonths(base.date,i*interval);if(fixedRepeatMode==='until'&&(!$('fixedUntil').value||date>$('fixedUntil').value))break;items.push({...base,date,id:'fixed_'+Date.now()+'_'+i,groupId,seriesIndex:i,repeatInterval:interval});}}
  else items=[{...base,id:'fixed_'+Date.now()}];
  if(!items.length){alert('تأكد من تاريخ آخر دفعة.');return;}data.fixedExpenses.push(...items);persist();resetFixed();renderAll();alert('تم حفظ المصاريف الثابتة.');
@@ -313,6 +325,6 @@ fillBalances();$('expenseDate').value=todayISO();$('checkDate').value=todayISO()
 if(recoveredAutoBackup)setBackupStatus('تم استرجاع البيانات تلقائياً من آخر نسخة احتياطية داخلية لأن بيانات الحفظ الرئيسية لم تكن متاحة.',true);else if(!localStorage.getItem(AUTO_BACKUP_KEY)){try{persist()}catch(e){setBackupStatus('تعذر إنشاء النسخة الاحتياطية الداخلية. نزّل نسخة خارجية من فضلك.',true)}}
 function showUpdateNotice(){const n=$('updateNotice');if(n)n.classList.remove('hidden')}
 $('reloadUpdateBtn').onclick=()=>location.reload();$('laterUpdateBtn').onclick=()=>$('updateNotice').classList.add('hidden');
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',async()=>{const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)showUpdateNotice()});try{const reg=await navigator.serviceWorker.register('./sw.js?v=30');reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdateNotice()})});reg.update().catch(()=>{})}catch(e){}});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',async()=>{const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)showUpdateNotice()});try{const reg=await navigator.serviceWorker.register('./sw.js?v=31');reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdateNotice()})});reg.update().catch(()=>{})}catch(e){}});
 renderAll();
 </script></body></html>
